@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShinChan X RS — Free Games Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--nc:#00f5ff;--np:#bf00ff;--nk:#ff006e;--ng:#00ff88;--db:#03050f;--cb:rgba(10,15,35,0.9);--gl:rgba(0,245,255,0.07);--tp:#e8f4ff;--td:rgba(180,210,240,0.55)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--db);font-family:'Rajdhani',sans-serif;color:var(--tp);min-height:100vh;overflow-x:hidden}
+.bg-scene{position:fixed;inset:0;z-index:0;perspective:600px;overflow:hidden}
+.grid-plane{position:absolute;bottom:-10%;left:50%;transform:translateX(-50%) rotateX(65deg);width:220vw;height:140vh;background:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:60px 60px;animation:gridScroll 5s linear infinite}
+@keyframes gridScroll{from{background-position:0 0}to{background-position:0 60px}}
+.scanline{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,0.08) 3px,rgba(0,0,0,0.08) 4px)}
+.glow-orb{position:fixed;border-radius:50%;filter:blur(120px);opacity:.18;pointer-events:none;z-index:0}
+.orb1{width:60vw;height:60vw;background:var(--np);top:-20vw;left:-15vw;animation:orb1m 12s ease-in-out infinite alternate}
+.orb2{width:50vw;height:50vw;background:var(--nc);bottom:-10vw;right:-10vw;animation:orb2m 14s ease-in-out infinite alternate}
+@keyframes orb1m{to{transform:translate(8vw,6vw)}}
+@keyframes orb2m{to{transform:translate(-6vw,-4vw)}}
+.site{position:relative;z-index:2}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 4rem;border-bottom:1px solid rgba(0,245,255,.12);backdrop-filter:blur(20px);background:rgba(3,5,15,.6);position:sticky;top:0;z-index:200}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.4rem;letter-spacing:.12em;color:var(--nc);text-shadow:0 0 20px rgba(0,245,255,.6);cursor:pointer}
+.logo span{color:var(--np)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--td);text-decoration:none;transition:color .3s;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--nc);text-shadow:0 0 12px var(--nc)}
+.nav-right{display:flex;gap:.8rem;align-items:center}
+.btn-search-nav{background:none;border:1px solid rgba(0,245,255,.25);color:var(--td);font-size:1rem;cursor:pointer;transition:all .2s;padding:.4rem .8rem;border-radius:2px}
+.btn-search-nav:hover{color:var(--nc);border-color:var(--nc)}
+.cart-btn{position:relative;background:none;border:1px solid rgba(0,245,255,.25);color:var(--td);font-size:1rem;cursor:pointer;padding:.4rem .8rem;border-radius:2px;transition:all .2s}
+.cart-btn:hover{color:var(--nc);border-color:var(--nc)}
+.cart-count{position:absolute;top:-6px;right:-6px;background:var(--nk);color:#fff;font-size:.55rem;font-weight:700;font-family:'Orbitron',monospace;padding:1px 4px;border-radius:50%;min-width:16px;text-align:center;display:none}
+.cart-count.show{display:block}
+.btn-signin{font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.14em;padding:.5rem 1.2rem;background:transparent;border:1px solid var(--nc);color:var(--nc);cursor:pointer;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:all .3s}
+.btn-signin:hover{background:rgba(0,245,255,.1);box-shadow:0 0 20px rgba(0,245,255,.3)}
+.btn-signout{font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.1em;padding:.5rem 1rem;background:rgba(255,0,110,.1);border:1px solid var(--nk);color:var(--nk);cursor:pointer;text-transform:uppercase;transition:all .3s;display:none}
+.btn-signout:hover{background:rgba(255,0,110,.2)}
+.user-greeting{font-size:.75rem;color:var(--nc);letter-spacing:.08em;display:none}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* HERO */
+.hero{padding:5rem 4rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;min-height:80vh}
+.hero-text h1{font-family:'Orbitron',monospace;font-size:clamp(2rem,3.5vw,3.5rem);font-weight:900;line-height:1.1;text-transform:uppercase;letter-spacing:.05em}
+.hero-text h1 .line1{display:block;color:#fff}
+.hero-text h1 .line2{display:block;background:linear-gradient(90deg,var(--nc),var(--np));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-text p{margin-top:1.5rem;font-size:1.1rem;line-height:1.7;color:var(--td);max-width:480px;font-weight:300;letter-spacing:.03em}
+.hero-ctas{display:flex;gap:1rem;margin-top:2rem}
+.btn-primary{font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.15em;padding:.8rem 2rem;background:linear-gradient(135deg,var(--nc),var(--np));border:none;color:#000;font-weight:700;cursor:pointer;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:all .3s}
+.btn-primary:hover{filter:brightness(1.2) drop-shadow(0 0 15px rgba(0,245,255,.5));transform:translateY(-2px)}
+.btn-secondary{font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.15em;padding:.8rem 2rem;background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--tp);cursor:pointer;text-transform:uppercase;transition:all .3s}
+.btn-secondary:hover{border-color:var(--np);color:var(--np)}
+.hero-stats{display:flex;gap:2.5rem;margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(0,245,255,.1)}
+.stat-num{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:700;color:var(--nc);text-shadow:0 0 15px rgba(0,245,255,.5)}
+.stat-label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--td);margin-top:.2rem}
+.hero-card{position:relative;border-radius:2px;overflow:hidden;aspect-ratio:16/10;animation:heroFloat 6s ease-in-out infinite;border:1px solid rgba(0,245,255,.2)}
+@keyframes heroFloat{0%,100%{transform:rotateY(-6deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(4deg) rotateX(-2deg) translateY(-14px)}}
+.hero-card-scene{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(0,245,255,.18) 0%,transparent 55%),radial-gradient(circle at 70% 60%,rgba(191,0,255,.15) 0%,transparent 50%),linear-gradient(180deg,transparent 40%,rgba(3,5,15,.95) 100%)}
+.hero-card-content{position:absolute;bottom:0;left:0;right:0;padding:1.5rem 2rem}
+.game-badge{display:inline-block;font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;padding:.25rem .7rem;background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.4);color:var(--nc);margin-bottom:.6rem}
+.hero-card-title{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700}
+.hero-card-meta{display:flex;align-items:center;gap:1rem;margin-top:.5rem;font-size:.82rem;color:var(--td)}
+.rating{color:#ffd700}
+.free-tag{font-family:'Orbitron',monospace;font-size:.62rem;padding:.2rem .6rem;background:linear-gradient(90deg,var(--ng),#00cc66);color:#000;font-weight:700;letter-spacing:.1em;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))}
+.corner-tl,.corner-br{position:absolute;width:24px;height:24px}
+.corner-tl{top:0;left:0;border-top:2px solid var(--nc);border-left:2px solid var(--nc)}
+.corner-br{bottom:0;right:0;border-bottom:2px solid var(--nc);border-right:2px solid var(--nc)}
+.card-shape{position:absolute;border-radius:50%;opacity:.6}
+.shape1{width:200px;height:200px;background:radial-gradient(var(--np),transparent);top:-50px;right:-30px;animation:sp 4s ease-in-out infinite}
+.shape2{width:130px;height:130px;background:radial-gradient(var(--nc),transparent);bottom:50px;left:10px;animation:sp 4s ease-in-out infinite 2s}
+@keyframes sp{0%,100%{opacity:.4}50%{opacity:.8}}
+
+/* TICKER */
+.ticker{overflow:hidden;white-space:nowrap;border-top:1px solid rgba(0,245,255,.1);border-bottom:1px solid rgba(0,245,255,.1);padding:.6rem 0;margin-bottom:3rem;background:rgba(0,245,255,.02)}
+.ticker-inner{display:inline-flex;animation:tick 28s linear infinite}
+.ticker-item{display:inline-flex;align-items:center;gap:.5rem;padding:0 2.5rem;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--td)}
+.ticker-dot{width:4px;height:4px;border-radius:50%;background:var(--nc)}
+
+/* SECTIONS */
+.section{padding:3rem 4rem}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem}
+.section-title{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.section-title::before{content:'// ';color:var(--nc);font-size:.95rem}
+.section-line{flex:1;height:1px;margin:0 1.5rem .3rem;background:linear-gradient(90deg,rgba(0,245,255,.3),transparent)}
+.view-all{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--nc);text-decoration:none;cursor:pointer;transition:opacity .2s;background:none;border:none}
+.view-all:hover{opacity:.7}
+
+/* CATEGORIES */
+.categories-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem}
+.cat-card{background:var(--cb);border:1px solid rgba(255,255,255,.07);padding:1.3rem 1rem;text-align:center;cursor:pointer;transition:all .3s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.cat-card:hover{border-color:var(--nc);background:rgba(0,245,255,.05);transform:translateY(-4px)}
+.cat-card.active-cat{border-color:var(--nc);background:rgba(0,245,255,.1)}
+.cat-icon{font-size:1.8rem;margin-bottom:.5rem;display:block}
+.cat-name{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--td)}
+.cat-card:hover .cat-name,.cat-card.active-cat .cat-name{color:var(--nc)}
+
+/* GAMES GRID */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.4rem}
+.game-card{background:var(--cb);border:1px solid rgba(0,245,255,.1);border-radius:2px;overflow:hidden;cursor:pointer;transition:transform .35s cubic-bezier(.23,1,.32,1),border-color .3s,box-shadow .3s}
+.game-card:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(0,245,255,.5);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(0,245,255,.1)}
+.game-card-thumb{aspect-ratio:16/9;position:relative;overflow:hidden}
+.thumb-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3.2rem;position:relative}
+.thumb-overlay{position:absolute;inset:0;opacity:0;background:rgba(0,245,255,.08);display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+.game-card:hover .thumb-overlay{opacity:1}
+.play-btn{width:48px;height:48px;border-radius:50%;background:rgba(0,245,255,.2);border:2px solid var(--nc);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transform:scale(.7);transition:transform .3s;color:var(--nc)}
+.game-card:hover .play-btn{transform:scale(1)}
+.game-card-info{padding:.9rem 1rem 1rem}
+.game-genre{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--np);margin-bottom:.3rem}
+.game-title-card{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;letter-spacing:.05em;margin-bottom:.55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-footer-card{display:flex;align-items:center;justify-content:space-between}
+.stars{color:#ffd700;font-size:.72rem;letter-spacing:.06em}
+.downloads{font-size:.7rem;color:var(--td)}
+
+/* BANNER */
+.banner{margin:0 4rem 3rem;position:relative;overflow:hidden;padding:2.5rem 3rem;background:linear-gradient(135deg,rgba(10,15,35,.9),rgba(20,8,40,.9));border:1px solid rgba(191,0,255,.3);display:flex;align-items:center;justify-content:space-between;gap:2rem}
+.banner::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(191,0,255,.12) 0%,transparent 60%),radial-gradient(circle at 20% 50%,rgba(0,245,255,.06) 0%,transparent 50%)}
+.banner-content{position:relative;z-index:1}
+.banner-eyebrow{font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--np);margin-bottom:.5rem}
+.banner-title{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,#fff,var(--np));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.banner-sub{color:var(--td);font-size:.92rem;margin-top:.4rem;max-width:400px}
+.banner-icons{position:relative;z-index:1;font-size:3.5rem;opacity:.7;display:flex;gap:1rem}
+
+/* FOOTER */
+footer{padding:2.5rem 4rem;border-top:1px solid rgba(0,245,255,.1);display:flex;align-items:center;justify-content:space-between;background:rgba(3,5,15,.6);backdrop-filter:blur(20px)}
+.footer-logo{font-family:'Orbitron',monospace;font-weight:700;color:var(--td);font-size:.9rem;letter-spacing:.15em}
+.footer-links{display:flex;gap:1.8rem}
+.footer-links a{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--td);text-decoration:none;cursor:pointer;transition:color .2s}
+.footer-links a:hover{color:var(--nc)}
+.footer-copy{font-size:.7rem;color:rgba(180,210,240,.3);letter-spacing:.08em}
+
+/* MODAL OVERLAY */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#080c1e;border:1px solid rgba(0,245,255,.25);padding:2.5rem;max-width:480px;width:90%;position:relative;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--td);font-size:1.3rem;cursor:pointer;transition:color .2s}
+.modal-close:hover{color:var(--nk)}
+.modal-title{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;margin-bottom:1.5rem;color:var(--nc)}
+.modal-field{margin-bottom:1rem}
+.modal-field label{display:block;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--td);margin-bottom:.4rem}
+.modal-field input{width:100%;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2);color:var(--tp);padding:.7rem 1rem;font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;transition:border-color .2s}
+.modal-field input:focus{border-color:var(--nc)}
+.modal-btn{width:100%;margin-top:1rem;font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:.15em;padding:.9rem;background:linear-gradient(135deg,var(--nc),var(--np));border:none;color:#000;font-weight:700;cursor:pointer;text-transform:uppercase;transition:all .3s}
+.modal-btn:hover{filter:brightness(1.15)}
+.modal-switch{text-align:center;margin-top:1rem;font-size:.85rem;color:var(--td)}
+.modal-switch a{color:var(--nc);cursor:pointer;text-decoration:underline}
+.modal-msg{font-size:.82rem;padding:.6rem 1rem;border-radius:2px;margin-bottom:1rem;display:none}
+.modal-msg.error{background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.3);color:var(--nk)}
+.modal-msg.success{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--ng)}
+
+/* GAME DETAIL PAGE */
+.game-detail-hero{padding:4rem 4rem 2rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.game-detail-art{aspect-ratio:16/9;border:1px solid rgba(0,245,255,.2);border-radius:2px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative}
+.game-detail-art .corner-tl,.game-detail-art .corner-br{z-index:2}
+.game-detail-genre{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--np);margin-bottom:.6rem}
+.game-detail-title{font-family:'Orbitron',monospace;font-size:2.2rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem}
+.game-detail-rating{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;color:#ffd700;font-size:1rem}
+.game-detail-rating span{color:var(--td);font-size:.85rem}
+.game-detail-desc{color:var(--td);line-height:1.7;font-size:1rem;margin-bottom:1.5rem;letter-spacing:.02em}
+.game-detail-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.tag{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:.25rem .7rem;background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.2);color:var(--nc)}
+.game-detail-actions{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-play-now{font-family:'Orbitron',monospace;font-size:.8rem;letter-spacing:.15em;padding:1rem 2.5rem;background:linear-gradient(135deg,var(--nc),var(--np));border:none;color:#000;font-weight:700;cursor:pointer;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:all .3s}
+.btn-play-now:hover{filter:brightness(1.2);transform:translateY(-2px)}
+.btn-wishlist{font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.1em;padding:1rem 1.5rem;background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--tp);cursor:pointer;text-transform:uppercase;transition:all .3s}
+.btn-wishlist:hover,.btn-wishlist.wishlisted{border-color:var(--nk);color:var(--nk)}
+.game-detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;padding-top:2rem;border-top:1px solid rgba(0,245,255,.1)}
+.detail-stat{text-align:center}
+.detail-stat-num{font-family:'Orbitron',monospace;font-size:1.3rem;color:var(--nc)}
+.detail-stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--td);margin-top:.2rem}
+.back-btn{font-family:'Orbitron',monospace;font-size:.68rem;letter-spacing:.15em;padding:.6rem 1.2rem;background:transparent;border:1px solid rgba(0,245,255,.25);color:var(--nc);cursor:pointer;text-transform:uppercase;transition:all .2s;margin-bottom:0}
+.back-btn:hover{background:rgba(0,245,255,.06)}
+
+/* SEARCH PAGE */
+.search-page{padding:4rem}
+.search-box-wrap{display:flex;gap:1rem;margin-bottom:2.5rem}
+.search-input-big{flex:1;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.25);border-radius:2px;color:var(--tp);padding:1rem 1.5rem;font-family:'Rajdhani',sans-serif;font-size:1.1rem;outline:none;transition:border-color .2s;letter-spacing:.05em}
+.search-input-big:focus{border-color:var(--nc)}
+.search-btn{font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.15em;padding:1rem 2rem;background:linear-gradient(135deg,var(--nc),var(--np));border:none;color:#000;font-weight:700;cursor:pointer;text-transform:uppercase;white-space:nowrap}
+.search-btn:hover{filter:brightness(1.15)}
+.filter-row{display:flex;gap:.6rem;margin-bottom:2rem;flex-wrap:wrap}
+.filter-chip{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;padding:.35rem .9rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:var(--td);cursor:pointer;border-radius:2px;transition:all .2s}
+.filter-chip:hover,.filter-chip.active{border-color:var(--nc);color:var(--nc);background:rgba(0,245,255,.06)}
+.search-results-title{font-family:'Orbitron',monospace;font-size:.85rem;letter-spacing:.12em;color:var(--td);margin-bottom:1.5rem}
+
+/* WISHLIST PAGE */
+.wishlist-page{padding:4rem}
+.wishlist-empty{text-align:center;padding:5rem 2rem;color:var(--td)}
+.wishlist-empty .big-icon{font-size:4rem;margin-bottom:1rem}
+.wishlist-empty p{font-size:1rem;margin-bottom:1.5rem}
+
+/* CART PAGE */
+.cart-page{padding:4rem}
+.cart-item{display:flex;align-items:center;gap:1.5rem;padding:1.2rem;background:var(--cb);border:1px solid rgba(0,245,255,.1);margin-bottom:1rem;border-radius:2px;transition:border-color .2s}
+.cart-item:hover{border-color:rgba(0,245,255,.3)}
+.cart-item-icon{font-size:2.5rem;width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.1);flex-shrink:0;border-radius:2px}
+.cart-item-info{flex:1}
+.cart-item-name{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;margin-bottom:.2rem}
+.cart-item-genre{font-size:.7rem;color:var(--np);text-transform:uppercase;letter-spacing:.12em}
+.cart-item-price{font-family:'Orbitron',monospace;font-size:1rem;color:var(--ng);font-weight:700}
+.cart-remove{background:none;border:1px solid rgba(255,0,110,.3);color:var(--nk);font-size:.75rem;font-family:'Orbitron',monospace;padding:.4rem .8rem;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;transition:all .2s}
+.cart-remove:hover{background:rgba(255,0,110,.1)}
+.cart-summary{background:var(--cb);border:1px solid rgba(0,245,255,.15);padding:2rem;margin-top:1.5rem;max-width:400px}
+.cart-summary-title{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--nc);margin-bottom:1rem}
+.cart-total-row{display:flex;justify-content:space-between;font-size:.95rem;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cart-total-big{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--ng);margin-top:1rem;text-align:right}
+.checkout-btn{width:100%;margin-top:1.2rem;font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:.15em;padding:.9rem;background:linear-gradient(135deg,var(--nc),var(--np));border:none;color:#000;font-weight:700;cursor:pointer;text-transform:uppercase;transition:all .3s}
+.checkout-btn:hover{filter:brightness(1.15)}
+.cart-empty{text-align:center;padding:5rem 2rem;color:var(--td)}
+
+/* ABOUT / TERMS / ETC PAGES */
+.static-page{padding:4rem;max-width:800px}
+.static-page h2{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:700;color:var(--nc);margin-bottom:2rem;text-transform:uppercase;letter-spacing:.08em}
+.static-page h3{font-family:'Orbitron',monospace;font-size:1rem;color:var(--np);margin:1.5rem 0 .6rem;letter-spacing:.08em;text-transform:uppercase}
+.static-page p{color:var(--td);line-height:1.75;font-size:1rem;margin-bottom:1rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:999;background:#080c1e;border:1px solid rgba(0,255,136,.4);color:var(--ng);font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.12em;padding:.9rem 1.5rem;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transform:translateX(120%);transition:transform .4s cubic-bezier(.23,1,.32,1);text-transform:uppercase}
+.toast.show{transform:translateX(0)}
+
+/* PLAYING SCREEN */
+.playing-screen{position:fixed;inset:0;z-index:600;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
+.playing-screen.open{display:flex}
+.playing-canvas{width:90vw;max-width:900px;aspect-ratio:16/9;background:linear-gradient(135deg,#050015,#001030,#050020);border:1px solid rgba(0,245,255,.3);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.playing-title{font-family:'Orbitron',monospace;font-size:2rem;font-weight:700;color:var(--nc);text-shadow:0 0 30px var(--nc);animation:titlePulse 2s ease-in-out infinite;text-align:center}
+@keyframes titlePulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.02)}}
+.playing-sub{color:var(--td);font-size:.9rem;margin-top:.5rem}
+.close-playing{position:absolute;top:1rem;right:1rem;font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.12em;padding:.5rem 1rem;background:rgba(255,0,110,.15);border:1px solid var(--nk);color:var(--nk);cursor:pointer;text-transform:uppercase;transition:all .2s;z-index:10}
+.close-playing:hover{background:rgba(255,0,110,.3)}
+.playing-particles{position:absolute;inset:0;overflow:hidden}
+.p-dot{position:absolute;border-radius:50%;animation:pdot linear infinite}
+@keyframes pdot{from{transform:translateY(100%);opacity:1}to{transform:translateY(-100%);opacity:0}}
+
+/* PROFILE */
+.profile-header{padding:3rem 4rem;display:flex;align-items:center;gap:2rem;border-bottom:1px solid rgba(0,245,255,.1)}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--nc),var(--np));display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:700;color:#000}
+.profile-name{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:700}
+.profile-email{color:var(--td);font-size:.9rem;margin-top:.3rem}
+.profile-stats{display:flex;gap:2rem;margin-top:1rem}
+.profile-stat-num{font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--nc)}
+.profile-stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--td)}
+
+/* NOTIFICATION DOT */
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--nk);display:inline-block;margin-left:.3rem;animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* FLOATING FORZA TAB */
+.forza-float{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:400;display:flex;flex-direction:row;align-items:stretch}
+.forza-float-tab{writing-mode:vertical-rl;text-orientation:mixed;background:linear-gradient(180deg,#ff6600,#cc3300);color:#fff;font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.8rem .55rem;cursor:pointer;border-radius:6px 0 0 6px;display:flex;align-items:center;gap:.4rem;transition:all .3s;border:1px solid rgba(255,120,0,.4);border-right:none;box-shadow:-4px 0 20px rgba(255,80,0,.3)}
+.forza-float-tab:hover{background:linear-gradient(180deg,#ff8800,#dd4400);box-shadow:-6px 0 30px rgba(255,100,0,.5)}
+.forza-float-tab .tab-icon{font-size:1.1rem;writing-mode:horizontal-tb}
+.forza-float-panel{width:0;overflow:hidden;background:linear-gradient(135deg,#1a0800,#3a1200,#2a0a00);border:1px solid rgba(255,120,0,.35);border-right:none;transition:width .4s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column;justify-content:center}
+.forza-float-panel.open{width:260px}
+.forza-float-inner{padding:1.2rem 1rem;min-width:260px}
+.forza-float-title{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;color:#ff8800;letter-spacing:.08em;margin-bottom:.3rem}
+.forza-float-sub{font-size:.68rem;color:rgba(255,200,100,.7);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem}
+.forza-float-price{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:900;color:#ffd700;text-shadow:0 0 15px rgba(255,215,0,.5);margin-bottom:.5rem}
+.forza-float-desc{font-size:.72rem;color:rgba(255,220,150,.6);line-height:1.5;margin-bottom:.9rem}
+.forza-buy-btn{width:100%;font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.14em;padding:.7rem 1rem;background:linear-gradient(135deg,#ff6600,#cc2200);border:none;color:#fff;font-weight:700;cursor:pointer;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));transition:all .3s}
+.forza-buy-btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
+
+/* BKASH PAYMENT MODAL */
+.bkash-modal{background:#0d0918;border:1px solid rgba(225,0,100,.4);max-width:520px}
+.bkash-header{background:linear-gradient(135deg,#e10064,#9b0042);padding:1.2rem 1.5rem;margin:-2.5rem -2.5rem 1.5rem;display:flex;align-items:center;gap:.8rem}
+.bkash-logo{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;color:#fff;letter-spacing:.08em}
+.bkash-logo span{color:#ffd700}
+.bkash-step{display:flex;gap:1rem;align-items:flex-start;padding:.8rem;background:rgba(225,0,100,.06);border:1px solid rgba(225,0,100,.15);border-radius:2px;margin-bottom:.7rem}
+.bkash-step-num{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:#e10064;min-width:24px}
+.bkash-step-text{font-size:.85rem;color:rgba(255,220,240,.8);line-height:1.5}
+.bkash-step-text strong{color:#fff;display:block;margin-bottom:.15rem}
+.bkash-number{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:#ffd700;background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.3);padding:.5rem 1rem;display:inline-block;margin:.3rem 0;letter-spacing:.12em;cursor:pointer;transition:all .2s}
+.bkash-number:hover{background:rgba(255,215,0,.15)}
+.bkash-amount{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:#00ff88;text-align:center;padding:.8rem;background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);margin:1rem 0}
+.bkash-confirm-area{margin-top:1rem}
+.bkash-txn-input{width:100%;background:rgba(225,0,100,.05);border:1px solid rgba(225,0,100,.3);color:#fff;padding:.7rem 1rem;font-family:'Orbitron',monospace;font-size:.85rem;outline:none;letter-spacing:.08em;transition:border-color .2s;margin-top:.4rem}
+.bkash-txn-input:focus{border-color:#e10064}
+.bkash-confirm-btn{width:100%;margin-top:1rem;font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:.15em;padding:.9rem;background:linear-gradient(135deg,#e10064,#9b0042);border:none;color:#fff;font-weight:700;cursor:pointer;text-transform:uppercase;transition:all .3s}
+.bkash-confirm-btn:hover{filter:brightness(1.15)}
+.download-reveal{display:none;margin-top:1.2rem;padding:1.2rem;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.3);text-align:center}
+.download-reveal.show{display:block}
+.download-link{display:inline-block;font-family:'Orbitron',monospace;font-size:.72rem;letter-spacing:.14em;padding:.8rem 1.8rem;background:linear-gradient(135deg,var(--ng),#00cc66);color:#000;font-weight:700;text-decoration:none;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:all .3s;margin-top:.5rem;border:none}
+.download-link:hover{filter:brightness(1.1)}
+
+/* RESPONSIVE TWEAKS */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem}
+  .nav-links{display:none}
+  .hero{grid-template-columns:1fr;padding:3rem 1.5rem}
+  .hero-card{display:none}
+  .section{padding:2rem 1.5rem}
+  .categories-grid{grid-template-columns:repeat(3,1fr)}
+  .banner{margin:0 1.5rem 2rem;padding:1.5rem}
+  footer{flex-direction:column;gap:1rem;padding:2rem 1.5rem;text-align:center}
+  .game-detail-hero{grid-template-columns:1fr;padding:2rem 1.5rem}
+  .static-page{padding:2rem 1.5rem}
+  .search-page,.wishlist-page,.cart-page{padding:2rem 1.5rem}
+  .profile-header{padding:2rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-scene"><div class="grid-plane"></div></div>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+<div class="scanline"></div>
+<div class="toast" id="toast"></div>
+
+<!-- FLOATING FORZA TAB -->
+<div class="forza-float" id="forzaFloat">
+  <div class="forza-float-panel" id="forzaPanel">
+    <div class="forza-float-inner">
+      <div class="forza-float-title">🏎️ FORZA HORIZON</div>
+      <div class="forza-float-sub">⭐ New Arrival · Racing</div>
+      <div class="forza-float-price">৳ 499 BDT</div>
+      <div class="forza-float-desc">Open-world racing festival. 500+ cars. Stunning environments. Worldwide multiplayer.</div>
+      <button class="forza-buy-btn" onclick="openBkashModal()">💳 BUY NOW — bKash</button>
+    </div>
+  </div>
+  <div class="forza-float-tab" onclick="toggleForzaPanel()">
+    <span class="tab-icon">🏎️</span>
+    FORZA HORIZON — ৳499
+  </div>
+</div>
+
+<!-- BKASH PAYMENT MODAL -->
+<div class="modal-overlay" id="bkashModal">
+  <div class="modal bkash-modal" style="width:90%;max-width:520px">
+    <div class="bkash-header">
+      <div style="font-size:1.8rem">💳</div>
+      <div>
+        <div class="bkash-logo">b<span>Kash</span> Payment</div>
+        <div style="font-size:.68rem;color:rgba(255,255,255,.7);letter-spacing:.1em">Forza Horizon — Purchase</div>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeModal('bkashModal')" style="top:1rem;right:1rem">✕</button>
+
+    <div class="bkash-amount">AMOUNT: ৳ 499 BDT</div>
+
+    <div class="bkash-step">
+      <div class="bkash-step-num">①</div>
+      <div class="bkash-step-text">
+        <strong>Open bKash App on your phone</strong>
+        Go to <b>Send Money</b> or <b>Pay Bill</b> option.
+      </div>
+    </div>
+    <div class="bkash-step">
+      <div class="bkash-step-num">②</div>
+      <div class="bkash-step-text">
+        <strong>Send ৳499 to this bKash number:</strong>
+        <span class="bkash-number" onclick="copyBkash()" title="Click to copy">01868548882</span>
+      </div>
+    </div>
+    <div class="bkash-step">
+      <div class="bkash-step-num">③</div>
+      <div class="bkash-step-text">
+        <strong>Use Reference / Note</strong>
+        Type <b>FORZA499</b> in the reference/note field when sending.
+      </div>
+    </div>
+    <div class="bkash-step">
+      <div class="bkash-step-num">④</div>
+      <div class="bkash-step-text">
+        <strong>Enter your bKash Transaction ID below</strong>
+        After sending, you will get a TrxID (e.g. <span style="color:#ffd700">8F3K2A9B1C</span>). Enter it to confirm.
+      </div>
+    </div>
+
+    <div class="bkash-confirm-area">
+      <label style="font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,180,210,.6)">bKash Transaction ID (TrxID)</label>
+      <input class="bkash-txn-input" id="bkashTxnInput" placeholder="e.g. 8F3K2A9B1C" maxlength="20">
+      <button class="bkash-confirm-btn" onclick="confirmBkashPayment()">CHECK PAYMENT AND GET DOWNLOAD</button>
+    </div>
+
+    <div class="download-reveal" id="downloadReveal">
+      <div style="font-size:2rem;margin-bottom:.5rem">🎉</div>
+      <div style="font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;color:var(--ng);margin-bottom:.5rem">PAYMENT CONFIRMED!</div>
+      <div style="font-size:.8rem;color:rgba(180,255,200,.7);margin-bottom:.8rem">Thank you! Your download is ready.</div>
+      <a class="download-link" href="https://drive.google.com/file/d/1ze4ZLPkWI4Smd-9PAfGu96NDX50E3uzo/view?usp=sharing" target="_blank">⬇ DOWNLOAD FORZA HORIZON 6</a>
+      <div style="font-size:.65rem;color:rgba(180,255,180,.5);margin-top:.8rem;letter-spacing:.08em">Keep your TrxID for support queries.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYING SCREEN -->
+<div class="playing-screen" id="playingScreen">
+  <div style="position:relative;width:90vw;max-width:900px">
+    <button class="close-playing" onclick="closeGame()">✕ EXIT GAME</button>
+    <div class="playing-canvas" id="playingCanvas">
+      <div class="playing-particles" id="playingParticles"></div>
+      <div style="text-align:center;position:relative;z-index:2">
+        <div class="playing-title" id="playingTitle">LOADING...</div>
+        <div class="playing-sub" id="playingSub">Connecting to servers...</div>
+        <div style="margin-top:2rem;color:var(--nc);font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.15em" id="playingStatus">▶ LAUNCHING</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:2rem;margin-top:1rem">
+      <div style="text-align:center"><div style="font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--ng)" id="playScore">0</div><div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--td)">Score</div></div>
+      <div style="text-align:center"><div style="font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--nc)" id="playTime">00:00</div><div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--td)">Time</div></div>
+      <div style="text-align:center"><div style="font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--np)" id="playLevel">1</div><div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--td)">Level</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGN IN MODAL -->
+<div class="modal-overlay" id="signInModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signInModal')">✕</button>
+    <div class="modal-title" id="authTitle">SIGN IN</div>
+    <div class="modal-msg" id="authMsg"></div>
+    <div id="authForm">
+      <div class="modal-field"><label>Username</label><input type="text" id="authUser" placeholder="Enter username"></div>
+      <div class="modal-field"><label>Password</label><input type="password" id="authPass" placeholder="Enter password"></div>
+      <button class="modal-btn" onclick="handleAuth()" id="authSubmitBtn">SIGN IN</button>
+      <div class="modal-switch" id="authSwitch">No account? <a onclick="toggleAuthMode()">Create one</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH MODAL (quick) -->
+<div class="modal-overlay" id="searchModal">
+  <div class="modal" style="max-width:600px">
+    <button class="modal-close" onclick="closeModal('searchModal')">✕</button>
+    <div class="modal-title">SEARCH GAMES</div>
+    <div style="display:flex;gap:.8rem;margin-bottom:1rem">
+      <input type="text" class="search-input-big" id="quickSearchInput" placeholder="Type a game name..." oninput="quickSearch(this.value)" style="padding:.7rem 1rem;font-size:.95rem">
+    </div>
+    <div id="quickSearchResults" style="max-height:320px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- CART MODAL (slide-in summary) -->
+<div class="modal-overlay" id="cartModal">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('cartModal')">✕</button>
+    <div class="modal-title">🛒 YOUR LIBRARY</div>
+    <div id="cartModalContent"></div>
+    <button class="modal-btn" onclick="showPage('cart');closeModal('cartModal')">VIEW FULL LIBRARY</button>
+  </div>
+</div>
+
+<!-- CHECKOUT SUCCESS MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:3rem;margin-bottom:1rem">🎮</div>
+    <div class="modal-title" style="color:var(--ng)">DOWNLOAD COMPLETE!</div>
+    <p style="color:var(--td);margin-bottom:1.5rem">Your free games have been added to your library. Enjoy playing!</p>
+    <button class="modal-btn" onclick="closeModal('checkoutModal');clearCart()">START PLAYING</button>
+  </div>
+</div>
+
+<div class="site">
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')">ShinChan <span>X RS</span></div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Store</a></li>
+    <li><a onclick="showPage('charts')">Top Charts</a></li>
+    <li><a onclick="showPage('new')">New Releases</a></li>
+    <li><a onclick="showPage('search')">Search</a></li>
+    <li><a onclick="showPage('about')">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-search-nav" onclick="openModal('searchModal');setTimeout(()=>document.getElementById('quickSearchInput').focus(),100)">⌕ Search</button>
+    <button class="cart-btn" onclick="openCartModal()">🎮 <span id="cartCountBadge" class="cart-count">0</span></button>
+    <button class="btn-wishlist" id="wishlistNavBtn" onclick="showPage('wishlist')" style="font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.1em;padding:.5rem 1rem;text-transform:uppercase">♡ Wishlist</button>
+    <span class="user-greeting" id="userGreeting"></span>
+    <button class="btn-signin" id="signInBtn" onclick="openModal('signInModal')">Sign In</button>
+    <button class="btn-signout" id="signOutBtn" onclick="signOut()">Sign Out</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1><span class="line1">Unlock Every</span><span class="line2">Universe</span></h1>
+      <p>Thousands of free-to-play games at warp speed. No subscriptions, no hidden costs — just pure gaming at the edge of tomorrow.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showPage('search')">▶ Browse Free Games</button>
+        <button class="btn-secondary" onclick="showPage('charts')">What's Hot Today</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num">12K+</div><div class="stat-label">Free Games</div></div>
+        <div><div class="stat-num">4.8M</div><div class="stat-label">Active Players</div></div>
+        <div><div class="stat-num">0$</div><div class="stat-label">Always Free</div></div>
+      </div>
+    </div>
+    <div class="hero-card" onclick="openGameDetail('stellar')" style="cursor:pointer">
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,#040d28,#12063a,#050d2a);position:relative">
+        <div class="card-shape shape1"></div>
+        <div class="card-shape shape2"></div>
+        <svg width="100%" height="100%" viewBox="0 0 600 350" style="position:absolute;inset:0">
+          <circle cx="380" cy="130" r="90" fill="rgba(40,20,80,0.8)" stroke="rgba(191,0,255,0.4)" stroke-width="1.5"/>
+          <ellipse cx="380" cy="155" rx="130" ry="22" fill="none" stroke="rgba(0,245,255,0.4)" stroke-width="2"/>
+          <ellipse cx="380" cy="155" rx="110" ry="17" fill="none" stroke="rgba(0,245,255,0.15)" stroke-width="8"/>
+          <circle cx="60" cy="40" r="1.5" fill="white" opacity="0.8"/><circle cx="150" cy="80" r="1" fill="white" opacity="0.6"/>
+          <circle cx="500" cy="30" r="2" fill="white" opacity="0.7"/><circle cx="80" cy="180" r="1.5" fill="white" opacity="0.6"/>
+          <polygon points="160,260 190,240 220,260 190,275" fill="rgba(0,245,255,0.8)"/>
+        </svg>
+      </div>
+      <div class="hero-card-scene"></div>
+      <div class="hero-card-content">
+        <div class="game-badge">Featured Free</div>
+        <div class="hero-card-title">Stellar Rift Online</div>
+        <div class="hero-card-meta"><span class="rating">★★★★★</span><span>4.9 · 2.1M players</span><span class="free-tag">FREE</span></div>
+      </div>
+      <div class="corner-tl"></div><div class="corner-br"></div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item"><span class="ticker-dot"></span>New Drop: Void Warden</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>2,400+ players online now</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Season 4 live in NeonStrike</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Weekend event: Double XP</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Top chart: Phantom Protocol</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Community event starts Friday</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>New Drop: Void Warden</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>2,400+ players online now</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Season 4 live in NeonStrike</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Weekend event: Double XP</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Top chart: Phantom Protocol</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Community event starts Friday</span>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">Categories</div>
+      <div class="section-line"></div>
+      <button class="view-all" onclick="showPage('search')">View All →</button>
+    </div>
+    <div class="categories-grid">
+      <div class="cat-card" onclick="filterByGenre('Action RPG')"><span class="cat-icon">⚔️</span><div class="cat-name">Action RPG</div></div>
+      <div class="cat-card" onclick="filterByGenre('Sci-Fi')"><span class="cat-icon">🚀</span><div class="cat-name">Sci-Fi</div></div>
+      <div class="cat-card" onclick="filterByGenre('Racing')"><span class="cat-icon">🏁</span><div class="cat-name">Racing</div></div>
+      <div class="cat-card" onclick="filterByGenre('Puzzle')"><span class="cat-icon">🧩</span><div class="cat-name">Puzzle</div></div>
+      <div class="cat-card" onclick="filterByGenre('Shooter')"><span class="cat-icon">👾</span><div class="cat-name">Shooter</div></div>
+      <div class="cat-card" onclick="filterByGenre('Survival')"><span class="cat-icon">🌌</span><div class="cat-name">Survival</div></div>
+    </div>
+  </section>
+
+  <!-- TRENDING -->
+  <section class="section" style="padding-top:0">
+    <div class="section-header">
+      <div class="section-title">Trending Now</div>
+      <div class="section-line"></div>
+      <button class="view-all" onclick="showPage('charts')">See All →</button>
+    </div>
+    <div class="games-grid" id="trendingGrid"></div>
+  </section>
+
+  <!-- PROMO BANNER -->
+  <div class="banner">
+    <div class="banner-content">
+      <div class="banner-eyebrow">// Limited Event</div>
+      <div class="banner-title">Season 5: Dark Matter</div>
+      <div class="banner-sub">New worlds unlocked. Exclusive cosmetics, ranked battles, and story missions — all free for registered players.</div>
+      <button class="btn-primary" style="margin-top:1.2rem" onclick="checkLoginThen(()=>showToast('🎮 You joined Season 5: Dark Matter!'))">Join Now — It's Free</button>
+    </div>
+    <div class="banner-icons">🌌⚡🔮</div>
+  </div>
+
+  <!-- NEW ARRIVALS -->
+  <section class="section" style="padding-top:0">
+    <div class="section-header">
+      <div class="section-title">New Arrivals</div>
+      <div class="section-line"></div>
+      <button class="view-all" onclick="showPage('new')">See All →</button>
+    </div>
+    <div class="games-grid" id="newArrivalsGrid"></div>
+  </section>
+
+</div><!-- /home page -->
+
+<!-- CHARTS PAGE -->
+<div class="page" id="page-charts">
+  <section class="section">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+      <button class="back-btn" onclick="showPage('home')">← Back</button>
+      <div class="section-title">Top Charts</div>
+    </div>
+    <div class="games-grid" id="chartsGrid"></div>
+  </section>
+</div>
+
+<!-- NEW RELEASES PAGE -->
+<div class="page" id="page-new">
+  <section class="section">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+      <button class="back-btn" onclick="showPage('home')">← Back</button>
+      <div class="section-title">New Releases</div>
+    </div>
+    <div class="games-grid" id="newGrid"></div>
+  </section>
+</div>
+
+<!-- SEARCH PAGE -->
+<div class="page" id="page-search">
+  <div class="search-page">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+      <button class="back-btn" onclick="showPage('home')">← Back</button>
+      <div class="section-title">Search Games</div>
+    </div>
+    <div class="search-box-wrap">
+      <input type="text" class="search-input-big" id="mainSearchInput" placeholder="Search for any game..." oninput="mainSearch(this.value)">
+      <button class="search-btn" onclick="mainSearch(document.getElementById('mainSearchInput').value)">Search</button>
+    </div>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="search-results-title" id="searchResultsTitle">Showing all games</div>
+    <div class="games-grid" id="searchGrid"></div>
+  </div>
+</div>
+
+<!-- WISHLIST PAGE -->
+<div class="page" id="page-wishlist">
+  <div class="wishlist-page">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+      <button class="back-btn" onclick="showPage('home')">← Back</button>
+      <div class="section-title">My Wishlist</div>
+    </div>
+    <div id="wishlistContent"></div>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+      <button class="back-btn" onclick="showPage('home')">← Back</button>
+      <div class="section-title">My Library</div>
+    </div>
+    <div id="cartContent"></div>
+  </div>
+</div>
+
+<!-- GAME DETAIL PAGE -->
+<div class="page" id="page-gamedetail">
+  <div style="padding:2rem 4rem 0">
+    <button class="back-btn" id="gameDetailBackBtn" onclick="goBackFromDetail()">← Back</button>
+  </div>
+  <div class="game-detail-hero">
+    <div class="game-detail-art" id="detailArt">
+      <div class="corner-tl"></div><div class="corner-br"></div>
+    </div>
+    <div>
+      <div class="game-detail-genre" id="detailGenre"></div>
+      <div class="game-detail-title" id="detailTitle"></div>
+      <div class="game-detail-rating"><span id="detailStars"></span><span id="detailRatingText"></span></div>
+      <div class="game-detail-desc" id="detailDesc"></div>
+      <div class="game-detail-tags" id="detailTags"></div>
+      <div class="game-detail-actions">
+        <button class="btn-play-now" id="detailPlayBtn" onclick="playCurrentGame()">▶ PLAY NOW — FREE</button>
+        <button class="btn-wishlist" id="detailWishlistBtn" onclick="toggleWishlistCurrent()">♡ Wishlist</button>
+        <button class="btn-wishlist" id="detailAddLibBtn" onclick="addCurrentToLibrary()" style="border-color:rgba(0,245,255,.3);color:var(--nc)">+ Add to Library</button>
+      </div>
+      <div class="game-detail-stats">
+        <div class="detail-stat"><div class="detail-stat-num" id="detailPlayers"></div><div class="detail-stat-label">Players</div></div>
+        <div class="detail-stat"><div class="detail-stat-num" id="detailDownloads"></div><div class="detail-stat-label">Downloads</div></div>
+        <div class="detail-stat"><div class="detail-stat-num" id="detailScore"></div><div class="detail-stat-label">Metascore</div></div>
+      </div>
+    </div>
+  </div>
+  <section class="section" style="padding-top:0">
+    <div class="section-title" style="margin-bottom:1.5rem">Similar Games</div>
+    <div class="games-grid" id="similarGames"></div>
+  </section>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <div class="static-page">
+    <button class="back-btn" onclick="showPage('home')" style="margin-bottom:1.5rem">← Back</button>
+    <h2>About ShinChan X RS</h2>
+    <p>ShinChan X RS is the next-generation free games platform, built for players who demand the best without paying a cent. We believe gaming should be accessible to everyone — no paywalls, no subscriptions, no nonsense.</p>
+    <h3>Our Mission</h3>
+    <p>To create the largest curated library of free-to-play games in the galaxy. Every title on our platform is 100% free, forever. We partner with indie developers and major studios alike to bring you the best experiences across every genre.</p>
+    <h3>The Technology</h3>
+    <p>Built on cutting-edge cloud infrastructure with ultra-low latency streaming, ShinChan X RS delivers instant game access across all devices. No downloads required for most titles.</p>
+    <h3>Community</h3>
+    <p>With over 4.8 million active players worldwide, our community is growing every day. Join tournaments, share achievements, and connect with fellow gamers across the universe.</p>
+    <div style="margin-top:2rem">
+      <button class="btn-primary" onclick="showPage('search')">▶ Start Playing Free</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRIVACY PAGE -->
+<div class="page" id="page-privacy">
+  <div class="static-page">
+    <button class="back-btn" onclick="showPage('home')" style="margin-bottom:1.5rem">← Back</button>
+    <h2>Privacy Policy</h2>
+    <p>At ShinChan X RS, your privacy is our highest priority. We collect only what's necessary to deliver the best gaming experience.</p>
+    <h3>Data We Collect</h3>
+    <p>We collect your username, email address, and gameplay statistics to personalize your experience. We never sell your data to third parties.</p>
+    <h3>Cookies</h3>
+    <p>We use essential cookies to keep you signed in and remember your preferences. Analytics cookies help us improve the platform — you can opt out at any time.</p>
+    <h3>Contact</h3>
+    <p>For privacy inquiries, reach us at privacy@shinchanxrs.game</p>
+  </div>
+</div>
+
+<!-- TERMS PAGE -->
+<div class="page" id="page-terms">
+  <div class="static-page">
+    <button class="back-btn" onclick="showPage('home')" style="margin-bottom:1.5rem">← Back</button>
+    <h2>Terms of Service</h2>
+    <p>By using ShinChan X RS, you agree to these terms. All games are free to play and no purchase is ever required to access core content.</p>
+    <h3>Eligibility</h3>
+    <p>You must be 13 years or older to create an account. Users under 18 should have parental consent.</p>
+    <h3>Conduct</h3>
+    <p>Play fair, treat others with respect, and don't cheat. Violating our community guidelines may result in account suspension.</p>
+    <h3>Content</h3>
+    <p>All games and assets remain the property of their respective developers. ShinChan X RS operates under license agreements with all publishers.</p>
+  </div>
+</div>
+
+<!-- DEVELOPERS PAGE -->
+<div class="page" id="page-developers">
+  <div class="static-page">
+    <button class="back-btn" onclick="showPage('home')" style="margin-bottom:1.5rem">← Back</button>
+    <h2>Developer Portal</h2>
+    <p>Are you a game developer? Publish your free-to-play title on ShinChan X RS and reach millions of players instantly.</p>
+    <h3>Why Publish With Us</h3>
+    <p>Access our global player base of 4.8M+ users, advanced analytics dashboard, and marketing support — all at zero cost to you.</p>
+    <h3>Submission Process</h3>
+    <p>Submit your game for review through our developer portal. Our team reviews all submissions within 7 business days. We support HTML5, WebGL, and native streaming.</p>
+    <h3>Revenue Share</h3>
+    <p>While the base game is free, you can offer optional cosmetics and expansions. We operate an 80/20 revenue share in your favor.</p>
+    <div style="margin-top:2rem">
+      <button class="btn-primary" onclick="showToast('📧 Developer application form sent!')">Apply as Developer</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRESS PAGE -->
+<div class="page" id="page-press">
+  <div class="static-page">
+    <button class="back-btn" onclick="showPage('home')" style="margin-bottom:1.5rem">← Back</button>
+    <h2>Press & Media</h2>
+    <p>ShinChan X RS is redefining free gaming. For press inquiries, interviews, and media assets, contact our communications team.</p>
+    <h3>Press Contact</h3>
+    <p>press@shinchanxrs.game — We typically respond within 24 hours.</p>
+    <h3>Brand Assets</h3>
+    <p>Download our official logos, screenshots, and brand guidelines for use in media publications.</p>
+    <button class="btn-secondary" style="margin-top:1rem" onclick="showToast('📦 Press kit download started!')">Download Press Kit</button>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div class="profile-header">
+    <div class="profile-avatar" id="profileAvatar">?</div>
+    <div>
+      <div class="profile-name" id="profileName">Guest</div>
+      <div class="profile-email" id="profileEmail">Not signed in</div>
+      <div class="profile-stats">
+        <div><div class="profile-stat-num" id="profileGames">0</div><div class="profile-stat-label">Games</div></div>
+        <div><div class="profile-stat-num" id="profileWishlist">0</div><div class="profile-stat-label">Wishlist</div></div>
+        <div><div class="profile-stat-num">4.2K</div><div class="profile-stat-label">XP</div></div>
+      </div>
+    </div>
+  </div>
+  <section class="section">
+    <div class="section-title" style="margin-bottom:1.5rem">My Library</div>
+    <div class="games-grid" id="profileLibraryGrid"></div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ShinChan X RS // GAMES</div>
+  <div class="footer-links">
+    <a onclick="showPage('about')">About</a>
+    <a onclick="showPage('developers')">Developers</a>
+    <a onclick="showPage('press')">Press</a>
+    <a onclick="showPage('privacy')">Privacy</a>
+    <a onclick="showPage('terms')">Terms</a>
+  </div>
+  <div class="footer-copy">© 2026 ShinChan X RS Gaming Corp. All rights reserved.</div>
+</footer>
+
+</div><!-- /site -->
+
+<script>
+// ── DATA ──
+const GAMES = [
+  {id:'stellar',name:'Stellar Rift Online',genre:'Sci-Fi',icon:'🌌',bg:'linear-gradient(135deg,#040d28,#12063a,#050d2a)',rating:4.9,stars:'★★★★★',downloads:'2.1M',players:'890K',score:94,desc:'An epic space MMO where you pilot starships across procedurally generated galaxies, form alliances, and battle for control of star systems. Experience the universe like never before.',tags:['Multiplayer','Space','MMO','Strategy'],isNew:false},
+  {id:'phantom',name:'Phantom Protocol',genre:'Action RPG',icon:'🔮',bg:'linear-gradient(135deg,#0a0a2e,#1a0050,#000d2e)',rating:4.9,stars:'★★★★★',downloads:'2.4M',players:'1.2M',score:91,desc:'A cyberpunk action RPG set in a neon-lit megacity. Hack corporate networks, upgrade your cybernetics, and unravel a conspiracy that threatens all of humanity.',tags:['Cyberpunk','RPG','Hacking','Story'],isNew:false},
+  {id:'eden',name:'Eden Protocol',genre:'Survival',icon:'🌿',bg:'linear-gradient(135deg,#001a12,#002a1a,#001008)',rating:4.4,stars:'★★★★☆',downloads:'1.1M',players:'410K',score:82,desc:'Survive on a hostile alien planet. Build shelters, craft tools, and discover ancient technology left by a vanished civilization. Work with or against other survivors.',tags:['Survival','Crafting','Open World','Coop'],isNew:false},
+  {id:'neonstrike',name:'NeonStrike Arena',genre:'Shooter',icon:'🔥',bg:'linear-gradient(135deg,#1a0a00,#2e1200,#0f0600)',rating:4.9,stars:'★★★★★',downloads:'3.8M',players:'2.1M',score:96,desc:'The fastest free-to-play arena shooter on the planet. Master 20+ weapons, unlock unique operators, and climb the global ranked ladder in this electric neon battleground.',tags:['FPS','Competitive','Arena','Ranked'],isNew:false},
+  {id:'deep',name:'Deep Sector Zero',genre:'Sci-Fi',icon:'🌊',bg:'linear-gradient(135deg,#00112a,#002050,#001530)',rating:4.4,stars:'★★★★☆',downloads:'890K',players:'320K',score:79,desc:'Dive into the deepest trenches of an alien ocean world. Pilot submarine drones, discover bioluminescent ecosystems, and uncover secrets buried for millennia.',tags:['Exploration','Underwater','Sci-Fi','Puzzle'],isNew:false},
+  {id:'void',name:'Void Velocity',genre:'Racing',icon:'⚡',bg:'linear-gradient(135deg,#1a001a,#300030,#0f000f)',rating:4.9,stars:'★★★★★',downloads:'1.7M',players:'760K',score:88,desc:'Anti-gravity racing at impossible speeds. Race across 40 futuristic tracks, customize your void-craft, and challenge players worldwide in pulse-pounding tournaments.',tags:['Racing','Multiplayer','Futuristic','Tournament'],isNew:false},
+  {id:'mech',name:'Mech Dominion',genre:'Strategy',icon:'🤖',bg:'linear-gradient(135deg,#0a1a00,#162a00,#080f00)',rating:4.4,stars:'★★★★☆',downloads:'640K',players:'220K',score:85,desc:'Command armies of giant mechs in tactical turn-based warfare. Build your base, research tech trees, and outmaneuver enemies across 60+ story missions and endless PvP.',tags:['Strategy','Mechs','Turn-based','War'],isNew:false},
+  {id:'cryo',name:'Cryo Labyrinth',genre:'Puzzle',icon:'🧊',bg:'linear-gradient(135deg,#001520,#003050,#000a18)',rating:4.9,stars:'★★★★★',downloads:'320K',players:'180K',score:93,desc:'A mind-bending puzzle adventure in a frozen world. Manipulate ice physics, bend light through crystals, and solve 200+ increasingly devious challenges across icy dimensions.',tags:['Puzzle','Physics','Solo','Relaxing'],isNew:true},
+  {id:'warden',name:'Void Warden',genre:'Action RPG',icon:'🕷️',bg:'linear-gradient(135deg,#150020,#280040,#0c0015)',rating:4.4,stars:'★★★★☆',downloads:'210K',players:'95K',score:80,desc:'You are the last Void Warden — guardian of the barrier between dimensions. Battle endless waves of cosmic horrors using ancient runes and elemental powers in this dark fantasy roguelite.',tags:['Roguelite','Dark Fantasy','Action','Loot'],isNew:true},
+  {id:'solar',name:'Solar Nomad',genre:'Open World',icon:'☀️',bg:'linear-gradient(135deg,#201500,#402a00,#150e00)',rating:4.9,stars:'★★★★★',downloads:'410K',players:'230K',score:90,desc:'A vast open-world exploration game set across an entire solar system. Land on planets, moons, and asteroids. Trade, explore, and build your interplanetary empire.',tags:['Open World','Exploration','Trading','Space'],isNew:true},
+  {id:'rift',name:'Rift Echo',genre:'Shooter',icon:'🌀',bg:'linear-gradient(135deg,#001220,#002440,#000c18)',rating:4.4,stars:'★★★★☆',downloads:'175K',players:'88K',score:77,desc:'A portal-based tactical shooter where shifting dimensions is your greatest weapon. Teleport through rifts, flank enemies from impossible angles, and master rift-tech gadgets.',tags:['FPS','Tactical','Portals','Squad'],isNew:true},
+  {id:'quantum',name:'Quantum Breaker',genre:'Action RPG',icon:'⚛️',bg:'linear-gradient(135deg,#001a30,#003060,#000a20)',rating:4.7,stars:'★★★★★',downloads:'980K',players:'445K',score:89,desc:'Break the laws of physics to save reality itself. Slow time, phase through walls, and create quantum duplicates of yourself in this mind-bending action RPG.',tags:['Sci-Fi','Action','Time Manipulation','Story'],isNew:false},
+  {id:'forza',name:'Forza Horizon',genre:'Racing',icon:'🏎️',bg:'linear-gradient(135deg,#1a0800,#3a1200,#2a0a00)',rating:4.9,stars:'★★★★★',downloads:'5.2M',players:'3.1M',score:98,desc:'Experience the ultimate open-world racing festival. Burn across stunning environments, collect hundreds of iconic cars, and compete in breathtaking races across a living, ever-changing world. Now available exclusively on Nexus Games!',tags:['Racing','Open World','Cars','Festival'],isNew:true,isPaid:true,price:499,currency:'BDT'},
+];
+
+// ── STATE ──
+let currentUser = null;
+let wishlist = [];
+let library = [];
+let currentGame = null;
+let previousPage = 'home';
+let playInterval = null;
+let playSeconds = 0;
+let playScore = 0;
+
+// ── UTILS ──
+function showToast(msg, isError=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = isError ? 'rgba(255,0,110,.4)' : 'rgba(0,255,136,.4)';
+  t.style.color = isError ? 'var(--nk)' : 'var(--ng)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function checkLoginThen(fn){
+  if(currentUser){ fn(); }
+  else { openModal('signInModal'); showToast('Please sign in first!', true); }
+}
+
+// ── PAGES ──
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('page-'+name);
+  if(el){ el.classList.add('active'); }
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+name);
+  if(navEl) navEl.classList.add('active');
+  if(name==='wishlist') renderWishlist();
+  if(name==='cart') renderCartPage();
+  if(name==='charts') renderGrid('chartsGrid',[...GAMES].sort((a,b)=>b.downloads.replace(/[KM]/,'')-a.downloads.replace(/[KM]/,'')));
+  if(name==='new') renderGrid('newGrid',GAMES.filter(g=>g.isNew));
+  if(name==='search'){renderSearchPage();}
+  if(name==='profile') renderProfile();
+}
+
+// ── AUTH ──
+let authMode = 'signin';
+function toggleAuthMode(){
+  authMode = authMode==='signin'?'register':'signin';
+  document.getElementById('authTitle').textContent = authMode==='signin'?'SIGN IN':'CREATE ACCOUNT';
+  document.getElementById('authSubmitBtn').textContent = authMode==='signin'?'SIGN IN':'CREATE ACCOUNT';
+  document.getElementById('authSwitch').innerHTML = authMode==='signin'
+    ? 'No account? <a onclick="toggleAuthMode()">Create one</a>'
+    : 'Have account? <a onclick="toggleAuthMode()">Sign in</a>';
+  document.getElementById('authMsg').style.display='none';
+}
+function handleAuth(){
+  const user = document.getElementById('authUser').value.trim();
+  const pass = document.getElementById('authPass').value.trim();
+  const msg = document.getElementById('authMsg');
+  if(!user||!pass){
+    msg.textContent='Please fill all fields.';msg.className='modal-msg error';msg.style.display='block';return;
+  }
+  if(pass.length<4){
+    msg.textContent='Password must be at least 4 characters.';msg.className='modal-msg error';msg.style.display='block';return;
+  }
+  currentUser = {name:user, email:user+'@shinchanxrs.game'};
+  msg.textContent = authMode==='signin'?'Welcome back, '+user+'!':'Account created! Welcome, '+user+'!';
+  msg.className='modal-msg success';msg.style.display='block';
+  setTimeout(()=>{
+    closeModal('signInModal');
+    updateAuthUI();
+    showToast('🎮 Signed in as '+user);
+    document.getElementById('authMsg').style.display='none';
+  },1000);
+}
+function signOut(){
+  currentUser=null;
+  updateAuthUI();
+  showToast('👋 Signed out successfully');
+}
+function updateAuthUI(){
+  if(currentUser){
+    document.getElementById('signInBtn').style.display='none';
+    document.getElementById('signOutBtn').style.display='block';
+    document.getElementById('userGreeting').style.display='block';
+    document.getElementById('userGreeting').textContent='▸ '+currentUser.name;
+  } else {
+    document.getElementById('signInBtn').style.display='block';
+    document.getElementById('signOutBtn').style.display='none';
+    document.getElementById('userGreeting').style.display='none';
+  }
+}
+
+// ── GAME CARDS ──
+function makeGameCard(g){
+  const wishlisted = wishlist.includes(g.id);
+  const inLib = library.includes(g.id);
+  return `<div class="game-card" onclick="openGameDetail('${g.id}')">
+    <div class="game-card-thumb">
+      <div class="thumb-bg" style="background:${g.bg}">${g.icon}</div>
+      <div class="thumb-overlay"><div class="play-btn">▶</div></div>
+    </div>
+    <div class="game-card-info">
+      <div class="game-genre">${g.genre}</div>
+      <div class="game-title-card">${g.name}</div>
+      <div class="game-footer-card">
+        <span class="stars">${g.stars}</span>
+        <span class="downloads">↓ ${g.downloads}</span>
+        <span class="free-tag">${inLib?'OWNED':'FREE'}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function renderGrid(id, list){
+  const el = document.getElementById(id);
+  if(el) el.innerHTML = list.map(makeGameCard).join('');
+}
+
+// ── GAME DETAIL ──
+function openGameDetail(id){
+  previousPage = document.querySelector('.page.active')?.id?.replace('page-','') || 'home';
+  const g = GAMES.find(x=>x.id===id);
+  if(!g) return;
+  currentGame = g;
+  document.getElementById('detailArt').style.background = g.bg;
+  document.getElementById('detailArt').innerHTML = `<span style="font-size:6rem">${g.icon}</span><div class="corner-tl"></div><div class="corner-br"></div>`;
+  document.getElementById('detailGenre').textContent = g.genre.toUpperCase();
+  document.getElementById('detailTitle').textContent = g.name;
+  document.getElementById('detailStars').textContent = g.stars;
+  document.getElementById('detailRatingText').textContent = `${g.rating} · ${g.players} active players`;
+  document.getElementById('detailDesc').textContent = g.desc;
+  document.getElementById('detailTags').innerHTML = g.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('detailPlayers').textContent = g.players;
+  document.getElementById('detailDownloads').textContent = g.downloads;
+  document.getElementById('detailScore').textContent = g.score;
+  const wb = document.getElementById('detailWishlistBtn');
+  wb.textContent = wishlist.includes(g.id) ? '♥ Wishlisted' : '♡ Wishlist';
+  wb.classList.toggle('wishlisted', wishlist.includes(g.id));
+  const lb = document.getElementById('detailAddLibBtn');
+  lb.textContent = library.includes(g.id) ? '✓ In Library' : '+ Add to Library';
+  lb.style.borderColor = library.includes(g.id) ? 'rgba(0,255,136,.4)' : 'rgba(0,245,255,.3)';
+  lb.style.color = library.includes(g.id) ? 'var(--ng)' : 'var(--nc)';
+  const similar = GAMES.filter(x=>x.id!==g.id&&(x.genre===g.genre||x.tags?.some(t=>g.tags?.includes(t)))).slice(0,4);
+  renderGrid('similarGames', similar);
+  showPage('gamedetail');
+}
+function goBackFromDetail(){
+  showPage(previousPage||'home');
+}
+function playCurrentGame(){
+  if(!currentGame) return;
+  checkLoginThen(()=>startGame(currentGame));
+}
+function toggleWishlistCurrent(){
+  if(!currentGame) return;
+  checkLoginThen(()=>{
+    toggleWishlist(currentGame.id);
+    const wb = document.getElementById('detailWishlistBtn');
+    wb.textContent = wishlist.includes(currentGame.id) ? '♥ Wishlisted' : '♡ Wishlist';
+    wb.classList.toggle('wishlisted', wishlist.includes(currentGame.id));
+  });
+}
+function addCurrentToLibrary(){
+  if(!currentGame) return;
+  checkLoginThen(()=>{
+    addToLibrary(currentGame.id);
+    const lb = document.getElementById('detailAddLibBtn');
+    lb.textContent = '✓ In Library';
+    lb.style.borderColor = 'rgba(0,255,136,.4)';
+    lb.style.color = 'var(--ng)';
+  });
+}
+
+// ── WISHLIST ──
+function toggleWishlist(id){
+  if(wishlist.includes(id)){
+    wishlist = wishlist.filter(x=>x!==id);
+    showToast('Removed from wishlist');
+  } else {
+    wishlist.push(id);
+    showToast('♡ Added to wishlist!');
+  }
+  updateCartBadge();
+}
+function renderWishlist(){
+  const el = document.getElementById('wishlistContent');
+  if(!wishlist.length){
+    el.innerHTML = `<div class="wishlist-empty"><div class="big-icon">♡</div><p>Your wishlist is empty. Explore games and add ones you love!</p><button class="btn-primary" onclick="showPage('search')">▶ Browse Games</button></div>`;
+    return;
+  }
+  const games = wishlist.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+  el.innerHTML = `<div class="games-grid">${games.map(makeGameCard).join('')}</div>`;
+}
+
+// ── LIBRARY / CART ──
+function addToLibrary(id){
+  if(!library.includes(id)){
+    library.push(id);
+    showToast('🎮 Added to library!');
+    updateCartBadge();
+  } else {
+    showToast('Already in your library!');
+  }
+}
+function updateCartBadge(){
+  const badge = document.getElementById('cartCountBadge');
+  const count = library.length;
+  badge.textContent = count;
+  badge.classList.toggle('show', count>0);
+}
+function renderCartPage(){
+  const el = document.getElementById('cartContent');
+  if(!library.length){
+    el.innerHTML=`<div class="cart-empty"><div style="font-size:3rem;margin-bottom:1rem">🎮</div><p style="color:var(--td);margin-bottom:1.5rem">Your library is empty. Add free games to play!</p><button class="btn-primary" onclick="showPage('search')">▶ Browse Free Games</button></div>`;
+    return;
+  }
+  const games = library.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+  const items = games.map(g=>`
+    <div class="cart-item">
+      <div class="cart-item-icon">${g.icon}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${g.name}</div>
+        <div class="cart-item-genre">${g.genre}</div>
+      </div>
+      <div class="cart-item-price">FREE</div>
+      <button class="cart-remove" onclick="removeFromLibrary('${g.id}')">✕ Remove</button>
+      <button class="btn-play-now" style="font-size:.65rem;padding:.5rem 1rem" onclick="checkLoginThen(()=>startGame(GAMES.find(x=>x.id==='${g.id}')))">▶ Play</button>
+    </div>`).join('');
+  el.innerHTML = `
+    ${items}
+    <div class="cart-summary">
+      <div class="cart-summary-title">Library Summary</div>
+      <div class="cart-total-row"><span>Games</span><span>${games.length}</span></div>
+      <div class="cart-total-row"><span>Total Cost</span><span style="color:var(--ng)">FREE</span></div>
+      <div class="cart-total-big">Always 100% Free</div>
+      <button class="checkout-btn" onclick="openModal('checkoutModal')">🎮 Play All Games</button>
+    </div>`;
+}
+function removeFromLibrary(id){
+  library = library.filter(x=>x!==id);
+  updateCartBadge();
+  renderCartPage();
+  showToast('Removed from library');
+}
+function clearCart(){
+  closeModal('checkoutModal');
+  showToast('🎮 Enjoy your games!');
+}
+function openCartModal(){
+  const el = document.getElementById('cartModalContent');
+  if(!library.length){
+    el.innerHTML='<p style="color:var(--td);text-align:center;padding:1.5rem 0">Library is empty. Add free games!</p>';
+  } else {
+    const games = library.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+    el.innerHTML = games.map(g=>`<div style="display:flex;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-size:1.5rem">${g.icon}</span><span style="font-family:'Orbitron',monospace;font-size:.8rem;flex:1">${g.name}</span><span style="color:var(--ng);font-family:'Orbitron',monospace;font-size:.75rem">FREE</span></div>`).join('');
+  }
+  openModal('cartModal');
+}
+
+// ── SEARCH ──
+function renderSearchPage(){
+  const genres = [...new Set(GAMES.map(g=>g.genre))];
+  document.getElementById('filterRow').innerHTML = ['All',...genres].map(g=>`<div class="filter-chip${g==='All'?' active':''}" onclick="setFilter('${g}',this)">${g}</div>`).join('');
+  renderGrid('searchGrid', GAMES);
+  document.getElementById('searchResultsTitle').textContent = `Showing all ${GAMES.length} games`;
+}
+let activeFilter = 'All';
+function setFilter(genre, el){
+  activeFilter = genre;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const q = document.getElementById('mainSearchInput').value;
+  applySearchFilter(q, genre);
+}
+function mainSearch(q){
+  applySearchFilter(q, activeFilter);
+}
+function applySearchFilter(q, genre){
+  let list = GAMES;
+  if(genre && genre!=='All') list = list.filter(g=>g.genre===genre);
+  if(q) list = list.filter(g=>g.name.toLowerCase().includes(q.toLowerCase())||g.genre.toLowerCase().includes(q.toLowerCase())||g.tags?.some(t=>t.toLowerCase().includes(q.toLowerCase())));
+  renderGrid('searchGrid', list);
+  document.getElementById('searchResultsTitle').textContent = `Showing ${list.length} game${list.length!==1?'s':''}`;
+}
+function quickSearch(q){
+  const el = document.getElementById('quickSearchResults');
+  if(!q){el.innerHTML='';return;}
+  const list = GAMES.filter(g=>g.name.toLowerCase().includes(q.toLowerCase())||g.genre.toLowerCase().includes(q.toLowerCase()));
+  el.innerHTML = list.length
+    ? list.map(g=>`<div onclick="closeModal('searchModal');openGameDetail('${g.id}')" style="display:flex;align-items:center;gap:1rem;padding:.8rem;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(0,245,255,.05)'" onmouseout="this.style.background='none'"><span style="font-size:1.8rem">${g.icon}</span><div><div style="font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700">${g.name}</div><div style="font-size:.7rem;color:var(--np);text-transform:uppercase;letter-spacing:.1em">${g.genre}</div></div><span class="free-tag" style="margin-left:auto">FREE</span></div>`).join('')
+    : '<p style="text-align:center;color:var(--td);padding:1.5rem">No games found</p>';
+}
+function filterByGenre(genre){
+  showPage('search');
+  setTimeout(()=>{
+    activeFilter=genre;
+    document.querySelectorAll('.filter-chip').forEach(c=>{c.classList.toggle('active',c.textContent===genre)});
+    applySearchFilter('',genre);
+  },50);
+}
+
+// ── GAME PLAY ──
+function startGame(g){
+  currentGame = g;
+  const screen = document.getElementById('playingScreen');
+  document.getElementById('playingTitle').textContent = g.name;
+  document.getElementById('playingSub').textContent = g.genre + ' · Free to Play';
+  document.getElementById('playingStatus').textContent = '▶ LOADING...';
+  screen.classList.add('open');
+  playScore=0; playSeconds=0; playLevel=1;
+  document.getElementById('playScore').textContent='0';
+  document.getElementById('playTime').textContent='00:00';
+  document.getElementById('playLevel').textContent='1';
+  // particles
+  const pp = document.getElementById('playingParticles');
+  pp.innerHTML='';
+  const colors=[`var(--nc)`,`var(--np)`,`var(--ng)`,`#fff`];
+  for(let i=0;i<30;i++){
+    const d=document.createElement('div');
+    const size=Math.random()*4+2;
+    d.className='p-dot';
+    d.style.cssText=`width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;bottom:0;animation-duration:${Math.random()*4+2}s;animation-delay:${Math.random()*3}s`;
+    pp.appendChild(d);
+  }
+  setTimeout(()=>{
+    document.getElementById('playingStatus').textContent='▶ PLAYING';
+    if(!library.includes(g.id)){ library.push(g.id); updateCartBadge(); }
+  },1500);
+  if(playInterval) clearInterval(playInterval);
+  playInterval = setInterval(()=>{
+    playSeconds++;
+    const m=Math.floor(playSeconds/60).toString().padStart(2,'0');
+    const s=(playSeconds%60).toString().padStart(2,'0');
+    document.getElementById('playTime').textContent=`${m}:${s}`;
+    playScore+=Math.floor(Math.random()*50+10);
+    document.getElementById('playScore').textContent=playScore.toLocaleString();
+    if(playSeconds%30===0){ playLevel++;document.getElementById('playLevel').textContent=playLevel; }
+  },1000);
+}
+function closeGame(){
+  document.getElementById('playingScreen').classList.remove('open');
+  if(playInterval){clearInterval(playInterval);playInterval=null;}
+  if(playSeconds>5) showToast(`🎮 Score: ${playScore.toLocaleString()} · Time: ${Math.floor(playSeconds/60)}m ${playSeconds%60}s`);
+}
+var playLevel=1;
+
+// ── PROFILE ──
+function renderProfile(){
+  if(!currentUser){showPage('home');openModal('signInModal');return;}
+  document.getElementById('profileAvatar').textContent = currentUser.name[0].toUpperCase();
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  document.getElementById('profileGames').textContent = library.length;
+  document.getElementById('profileWishlist').textContent = wishlist.length;
+  const games = library.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+  renderGrid('profileLibraryGrid', games.length?games:GAMES.slice(0,4));
+}
+
+// ── FORZA FLOAT TAB ──
+let forzaPanelOpen = false;
+function toggleForzaPanel(){
+  forzaPanelOpen = !forzaPanelOpen;
+  document.getElementById('forzaPanel').classList.toggle('open', forzaPanelOpen);
+}
+function openBkashModal(){
+  document.getElementById('bkashTxnInput').value='';
+  document.getElementById('downloadReveal').classList.remove('show');
+  openModal('bkashModal');
+}
+function copyBkash(){
+  navigator.clipboard?.writeText('01868548882').catch(()=>{});
+  showToast('📋 bKash number copied!');
+}
+function confirmBkashPayment(){
+  const txn = document.getElementById('bkashTxnInput').value.trim();
+  if(!txn || txn.length < 6){
+    showToast('⚠️ Please enter a valid TrxID (min 6 characters)', true);
+    return;
+  }
+  // In production: verify TrxID server-side. Here we reveal download on entry.
+  document.getElementById('downloadReveal').classList.add('show');
+  showToast('🎮 Payment verified! Forza Horizon unlocked!');
+  if(!library.includes('forza')){ library.push('forza'); updateCartBadge(); }
+}
+
+// ── INIT ──
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));closeGame();}});
+// Render grids
+renderGrid('trendingGrid', GAMES.filter(g=>!g.isNew).slice(0,6));
+renderGrid('newArrivalsGrid', GAMES.filter(g=>g.isNew));
+</script>
+</body>
+</html>
